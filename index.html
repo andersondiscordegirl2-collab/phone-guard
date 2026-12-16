@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06200f">
+<meta name="description" content="DOOM BOT Phone Guard: a motion and touch trap for your phone.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Phone Guard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#020604;--panel:#08140c;--edge:#1c3a26;--edge2:#2e5c3c;--fire:#39e66b;--fire2:#8dffb0;--gold:#e0b84a;--gold2:#fff0b8;--blood:#d4161b;--txt:#e2f0e6;--mut:#86a392;--dim:#41614d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.45 "Chakra Petch",system-ui,sans-serif;overscroll-behavior:none;user-select:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:50}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));overflow:auto}
+.scr.on{display:flex}
+h1{font:900 30px "Cinzel",serif;letter-spacing:5px;margin:4px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#8a6a1e);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:700 13px "Chakra Petch";letter-spacing:4px;color:var(--fire2);margin:0 0 14px}
+h3{font:700 12px "Cinzel",serif;letter-spacing:3px;color:var(--gold);margin:18px 0 8px}
+.mut{color:var(--mut);font-size:13px}.small{font-size:12px}
+.card{background:linear-gradient(180deg,rgba(12,26,17,.95),rgba(6,14,9,.95));border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(224,184,74,.25);border-radius:4px;padding:14px;margin-bottom:12px}
+label{display:block;font:600 11px "Chakra Petch";letter-spacing:1.5px;color:var(--mut);margin-bottom:10px}
+input,select{display:block;width:100%;margin-top:5px;font:16px "Share Tech Mono",monospace;color:var(--txt);background:#030805;border:1px solid var(--edge2);border-radius:3px;padding:11px 12px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.sw{display:flex;align-items:center;gap:12px;font:600 13px "Chakra Petch";letter-spacing:.5px;color:var(--txt);margin:12px 0}
+.sw input{display:none}.sw span{width:44px;height:24px;flex:none;border-radius:12px;background:#030805;border:1px solid var(--edge2);position:relative;transition:.2s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:.2s}
+.sw input:checked+span{background:rgba(57,230,107,.25);border-color:var(--fire)}.sw input:checked+span::after{left:23px;background:var(--fire);box-shadow:0 0 8px var(--fire)}
+.btn{display:block;width:100%;font:700 15px "Chakra Petch";letter-spacing:3px;padding:15px;border-radius:3px;border:1px solid var(--edge2);background:#0b1c12;color:var(--txt);margin-top:10px}
+.btn.hot{background:linear-gradient(180deg,#1f8a43,#0d4a22);border-color:var(--gold);color:var(--gold2);font-size:18px;padding:18px;box-shadow:0 0 22px rgba(57,230,107,.25)}
+.btn:active{filter:brightness(1.3)}
+.link{display:flex;align-items:center;gap:8px;font:600 12px "Chakra Petch";letter-spacing:1.5px;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}.dot.ok{background:var(--fire);box-shadow:0 0 8px var(--fire)}.dot.bad{background:var(--blood)}
+details{margin-top:6px}summary{font:700 12px "Chakra Petch";letter-spacing:2px;color:var(--gold);padding:6px 0}
+ol{padding-left:20px;margin:6px 0;color:var(--txt);font-size:13px}ol li{margin:4px 0}
+.crest{width:128px;margin:0 auto;display:block;color:var(--gold);filter:drop-shadow(0 0 16px rgba(224,184,74,.5))}
+.center{align-items:center;justify-content:center;text-align:center;gap:14px}
+.big{font:900 40px "Cinzel",serif;letter-spacing:4px;color:var(--fire);text-shadow:0 0 24px rgba(57,230,107,.6)}
+.count{font:64px "Share Tech Mono";color:var(--gold)}
+#sealed{background:radial-gradient(circle at 50% 42%,#0a2a14,#010402 70%);cursor:none}
+#sealed .crest{width:160px;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{filter:drop-shadow(0 0 34px rgba(224,184,74,.9));transform:scale(1.04)}}
+#sealed p{font:12px "Share Tech Mono";letter-spacing:3px;color:var(--dim)}
+#prompt{background:radial-gradient(circle at 50% 30%,#2a1806,#050201 70%)}
+#prompt .big{color:var(--gold);font-size:26px}
+.code{font:34px "Share Tech Mono";letter-spacing:12px;color:var(--fire2);min-height:46px;border-bottom:2px solid var(--gold);width:80%;margin:0 auto}
+.bar{height:6px;width:80%;margin:6px auto;background:#1a0f05;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blood),var(--gold));transition:width .25s linear}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(330px,88vw);margin:6px auto 0}
+.pad button{font:28px "Share Tech Mono";padding:16px 0;background:rgba(0,0,0,.45);border:1px solid var(--edge2);border-radius:50px;color:var(--txt)}
+.pad button:active{background:rgba(224,184,74,.25);border-color:var(--gold)}
+.pad .ok{color:var(--fire);font-size:20px}.pad .del{color:var(--mut);font-size:20px}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#breach{background:#3a0303;animation:redflash .45s infinite}
+@keyframes redflash{50%{background:#8a0606}}
+#breach .big{color:#fff;font-size:52px;text-shadow:0 0 30px #f00}
+#breach .code{color:#fff;border-color:#fff}
+#breach .pad button{border-color:rgba(255,255,255,.4)}
+#ok .big{color:var(--fire)}
+.toast{position:fixed;left:14px;right:14px;bottom:max(18px,env(safe-area-inset-bottom));z-index:60;padding:12px 14px;background:#08140c;border:1px solid var(--edge2);border-left:3px solid var(--gold);font-size:13px;border-radius:3px;display:none}
+video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--edge2);border-radius:2px}
+.entry{padding:8px 0;border-bottom:1px solid #12261a}.entry:last-child{border:0}
+#viewer{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+#viewer img{max-width:100%;max-height:75vh;border:1px solid var(--gold)}#viewer .row{display:flex;gap:10px;width:100%;max-width:420px}#viewer .btn{margin:0}
+.badge{display:inline-block;font:600 10px "Chakra Petch";letter-spacing:2px;color:var(--fire2);border:1px solid var(--edge2);padding:2px 7px;border-radius:10px;margin-top:4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="crest" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M18 14 L22 6 L27 12 L32 4 L37 12 L42 6 L46 14 Z" fill="currentColor" opacity=".9"/><path d="M12 18 H52 V34 C52 48 42 56 32 60 C22 56 12 48 12 34 Z"/><path d="M17 23 H47 V34 C47 44 40 50 32 54 C24 50 17 44 17 34 Z" stroke-width="1.2" opacity=".6"/><path d="M21 31 H29 M35 31 H43" stroke="#39e66b" stroke-width="3"/><path d="M32 25 V47 M26 40 H38" stroke-width="1.6"/></g></symbol></svg>
+
+<!-- HOME -->
+<section class="scr" id="home">
+  <div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 0 64 64" style="width:46px;color:var(--gold)"><use href="#crest"/></svg><div><h1 style="font-size:24px">DOOM BOT</h1><span class="badge" id="hBadge">PHONE GUARD · STANDALONE</span></div></div>
+  <h3>PHONE GUARD</h3>
+  <div class="card">
+    <p class="mut" style="margin-top:0">Arm it, put the phone down. If anyone picks it up or touches it, they must enter your code. Fail, or escape by closing the app or turning the phone off, and the breach protocol fires: siren, intruder photos, alert.</p>
+    <label>GUARD CODE (numbers)<input id="gCode" type="password" inputmode="numeric" maxlength="12" placeholder="Set a code"></label>
+    <label>GRACE TIME<select id="gGrace"><option value="8">8 seconds</option><option value="12" selected>12 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label>
+    <label>MOTION SENSITIVITY<select id="gSens"><option value="high">High: the slightest nudge</option><option value="med" selected>Medium: picked up or moved</option><option value="low">Low: only big movements</option><option value="off">Off: touch only</option></select></label>
+    <label class="sw"><input type="checkbox" id="gSnap" checked><span></span>Intruder photos (front camera)</label>
+    <label class="sw"><input type="checkbox" id="gSiren" checked><span></span>Siren and vibration</label>
+    <button class="btn hot" id="gArm">ARM PHONE GUARD</button>
+    <p class="mut small">Turn your media volume up so the siren is loud.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">INTRUDER LOG</h3>
+    <div id="hLog" class="mut small">No breaches. The device is clean.</div>
+    <button class="btn" id="hClear" hidden>DELETE ALL RECORDS</button>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">ALERTS TO ANOTHER DEVICE (OPTIONAL)</h3>
+    <p class="mut small">A thief has your phone, so alerts need to go somewhere else. Install <b>ntfy</b> on your PC (or open ntfy.sh/app in a browser), subscribe to a secret topic name, and type the same name here. Breaches send an alert <b>with the intruder photo</b> the moment the phone has internet.</p>
+    <label>NTFY TOPIC<input id="gNtfy" maxlength="64" placeholder="e.g. doombot-7f3k9" autocapitalize="off" spellcheck="false"></label>
+    <button class="btn" id="gNtfyTest">SAVE AND SEND TEST</button>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">MAKE IT UNESCAPABLE</h3>
+    <p class="mut small">Escapes are caught anyway (the app reopens on BREACH and keeps the photos), but these Android settings stop them happening.</p>
+    <details><summary>STOP LEAVING THE APP: APP PINNING</summary><ol>
+      <li>Open <b>Settings</b> and search for <b>"pin"</b>.</li>
+      <li>Tap <b>App pinning</b> (Samsung: <b>Pin windows</b>) and switch it <b>on</b>, with <b>"Ask for PIN before unpinning"</b>.</li>
+      <li>Open Phone Guard, then <b>Recent apps</b> (square button, or swipe up and hold).</li>
+      <li>Tap the <b>app icon</b> at the top of its card and choose <b>Pin</b>.</li></ol></details>
+    <details><summary>STOP TURNING THE PHONE OFF</summary><ol>
+      <li><b>Samsung:</b> Settings → Security and privacy → <b>Lock network and security</b>: on. Your PIN is then needed to power off.</li>
+      <li><b>Other phones:</b> search Settings for <b>"theft protection"</b> or <b>"power off"</b>.</li></ol></details>
+  </div>
+  <p class="mut small" style="text-align:center">Works offline. Nothing leaves this phone except the alerts you set up.</p>
+</section>
+
+<!-- ARMING -->
+<section class="scr center" id="arming"><svg class="crest" viewBox="0 0 64 64"><use href="#crest"/></svg><div class="big" style="font-size:26px">ARMING</div><div class="count" id="aCount">5</div><p class="mut">Put the phone down and step away.</p></section>
+
+<!-- SEALED -->
+<section class="scr center" id="sealed"><svg class="crest" viewBox="0 0 64 64"><use href="#crest"/></svg><div class="big">SEALED</div><p>THIS DEVICE IS UNDER THE WATCH OF DOOM BOT</p><p id="sClock"></p></section>
+
+<!-- PROMPT -->
+<section class="scr center" id="prompt">
+  <div class="big">IDENTIFY YOURSELF</div>
+  <div class="mut" id="prLeft"></div>
+  <div class="bar"><i id="prBar"></i></div>
+  <div class="code" id="prCode"></div>
+  <div class="pad" id="prPad"></div>
+</section>
+
+<!-- BREACH -->
+<section class="scr center" id="breach">
+  <div class="big">BREACH</div>
+  <div style="font:700 15px 'Chakra Petch';letter-spacing:3px" id="brSub">OWNER ALERTED</div>
+  <div class="code" id="brCode"></div>
+  <div class="pad" id="brPad"></div>
+</section>
+
+<!-- STAND DOWN -->
+<section class="scr center" id="ok"><svg class="crest" viewBox="0 0 64 64"><use href="#crest"/></svg><div class="big">STAND DOWN</div><p class="mut" id="okMsg">Welcome back, Sovereign.</p><button class="btn" id="okBack" style="max-width:300px">BACK</button></section>
+
+<div id="viewer"><img id="vImg" alt="Intruder photo"><div class="row"><a class="btn" id="vSave" download>SAVE TO PHONE</a><button class="btn" id="vClose">CLOSE</button></div></div>
+<video id="cam" playsinline muted></video>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s), LS = localStorage;
+const S = { state: 'home', tries: 0, deadline: 0, timer: null, stream: null, snaps: [], wake: null, audio: null, siren: null, base: null, hits: 0, why: '' };
+const toast = (m, ms = 3500) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', ms); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('doombot-guard:' + s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const cfg = () => JSON.parse(LS.gCfg || '{}');
+const ARMED = ['sealed', 'prompt', 'breach'];
+const show = id => {
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+  if (ARMED.includes(id)) LS.gArmed = id; else { delete LS.gArmed; delete LS.gEvidence; }   // remembered through power-off
+};
+
+// ---------- photo store (IndexedDB: room for many photos) ----------
+const db = new Promise((res, rej) => { const r = indexedDB.open('phoneguard', 1); r.onupgradeneeded = () => r.result.createObjectStore('breaches', { keyPath: 't' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const tx = async (mode, fn) => { const d = await db; return new Promise((res, rej) => { const t = d.transaction('breaches', mode), st = t.objectStore('breaches'), out = fn(st); t.oncomplete = () => res(out?.result); t.onerror = () => rej(t.error); }); };
+const putBreach = b => tx('readwrite', s => s.put(b));
+const allBreaches = async () => ((await tx('readonly', s => s.getAll())) || []).sort((a, b) => b.t - a.t);
+
+// ---------- home ----------
+async function home() {
+  show('home'); S.state = 'home'; const c = cfg();
+  $('#gGrace').value = c.grace || 12; $('#gSens').value = c.sens || 'med'; $('#gSnap').checked = c.snap !== false; $('#gSiren').checked = c.siren !== false;
+  $('#gCode').placeholder = c.hash ? 'Code set. Type a new one to change it' : 'Set a code';
+  $('#gNtfy').value = LS.gNtfy || '';
+  renderLog(); sendPending();
+}
+async function renderLog() {
+  const list = await allBreaches().catch(() => []);
+  $('#hClear').hidden = !list.length;
+  $('#hLog').innerHTML = list.length ? list.slice(0, 20).map(b => `<div class="entry"><b style="color:var(--txt)">${new Date(b.t).toLocaleString()}</b><br>${esc(b.reason)}${b.alerted ? '' : (LS.gNtfy ? ' <b style="color:var(--gold)">(alert waiting for internet)</b>' : '')}${b.snaps?.length ? `<div class="gal">${b.snaps.map((s, i) => `<img src="${s}" data-t="${b.t}" data-i="${i}" alt="Intruder">`).join('')}</div>` : ''}</div>`).join('') : 'No breaches. The device is clean.';
+  $('#hLog').querySelectorAll('img').forEach(im => im.onclick = () => { $('#vImg').src = im.src; $('#vSave').href = im.src; $('#vSave').download = `intruder-${im.dataset.t}-${im.dataset.i}.jpg`; $('#viewer').style.display = 'flex'; });
+}
+$('#vClose').onclick = () => $('#viewer').style.display = 'none';
+$('#hClear').onclick = async () => { if (confirm('Delete all breach records and intruder photos from this phone?')) { await tx('readwrite', s => s.clear()); renderLog(); } };
+$('#gNtfyTest').onclick = async () => {
+  const t = $('#gNtfy').value.trim().replace(/[^\w-]/g, ''); LS.gNtfy = t; if (!t) return toast('Alerts turned off.');
+  try { const r = await fetch('https://ntfy.sh/' + t, { method: 'POST', headers: { Title: 'DOOM BOT Phone Guard', Tags: 'white_check_mark' }, body: 'Phone Guard alerts are working. Breaches will be sent here.' }); toast(r.ok ? 'Test sent. Check your other device.' : 'ntfy refused it (' + r.status + ').'); }
+  catch { toast('No internet right now. The topic is saved.'); }
+};
+
+// ---------- arming ----------
+$('#gArm').onclick = async () => {
+  const c = cfg(), code = $('#gCode').value.trim();
+  if (code) { if (!/^\d{4,12}$/.test(code)) return toast('Use 4 to 12 numbers for the code.'); c.hash = await sha(code); $('#gCode').value = ''; }
+  if (!c.hash) return toast('Set a guard code first.');
+  Object.assign(c, { grace: +$('#gGrace').value, sens: $('#gSens').value, snap: $('#gSnap').checked, siren: $('#gSiren').checked }); LS.gCfg = JSON.stringify(c);
+  if ($('#gNtfy').value.trim() !== (LS.gNtfy || '')) LS.gNtfy = $('#gNtfy').value.trim().replace(/[^\w-]/g, '');
+  // unlock sound, camera permission and fullscreen now, while we have your tap
+  try { S.audio = S.audio || new AudioContext(); await S.audio.resume(); } catch {}
+  if (c.snap) { try { const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); st.getTracks().forEach(t => t.stop()); } catch { toast('Camera blocked, so no intruder photos. Allow the camera for this app to use them.', 5000); } }
+  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {}
+  try { S.wake = await navigator.wakeLock.request('screen'); } catch {}
+  S.state = 'arming'; show('arming'); let n = 5; $('#aCount').textContent = n;
+  const iv = setInterval(() => { n--; $('#aCount').textContent = n; beep(900, .05); if (n <= 0) { clearInterval(iv); calibrate(); } }, 1000);
+};
+function calibrate() {
+  const samples = []; const f = e => { const g = e.accelerationIncludingGravity; if (g && g.x != null) samples.push([g.x, g.y, g.z]); };
+  addEventListener('devicemotion', f);
+  setTimeout(() => { removeEventListener('devicemotion', f); S.base = samples.length ? [0, 1, 2].map(i => samples.reduce((a, s) => a + s[i], 0) / samples.length) : null; S.hits = 0; S.state = 'sealed'; show('sealed'); }, 900);
+}
+const SENS = { high: [0.7, 12], med: [1.6, 28], low: [3.2, 60] };
+addEventListener('devicemotion', e => {
+  if (S.state !== 'sealed' || !S.base) return; const lim = SENS[cfg().sens]; if (!lim) return;
+  const g = e.accelerationIncludingGravity, r = e.rotationRate || {};
+  if (!g || g.x == null) return;
+  const d = Math.hypot(g.x - S.base[0], g.y - S.base[1], g.z - S.base[2]), rot = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
+  if (d > lim[0] || rot > lim[1]) { if (++S.hits >= 2) prompt('Phone moved'); } else S.hits = Math.max(0, S.hits - 1);
+});
+setInterval(() => { $('#sClock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }, 1000);
+$('#sealed').addEventListener('pointerdown', () => S.state === 'sealed' && prompt('Screen touched'));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && S.state === 'sealed') prompt('Tried to leave fullscreen'); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && ['sealed', 'prompt'].includes(S.state)) breach('Left the guard screen');
+  if (!document.hidden && S.state === 'breach' && cfg().siren) siren();
+  if (!document.hidden && ARMED.includes(S.state)) navigator.wakeLock?.request('screen').then(w => S.wake = w).catch(() => {});
+});
+
+// ---------- the challenge ----------
+function pad(el, entry, onOk) {
+  el.innerHTML = ''; ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].forEach(k => {
+    const b = document.createElement('button'); b.textContent = k; if (k === 'OK') b.className = 'ok'; if (k === '⌫') b.className = 'del';
+    b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); beep(1400, .03, .04);
+      if (k === '⌫') entry.v = entry.v.slice(0, -1); else if (k === 'OK') onOk(entry.v); else if (entry.v.length < 12) entry.v += k;
+      entry.el.textContent = '•'.repeat(entry.v.length); };
+    el.appendChild(b);
+  });
+}
+const prEntry = { v: '', el: $('#prCode') }, brEntry = { v: '', el: $('#brCode') };
+async function prompt(why) {
+  if (S.state !== 'sealed') return;
+  S.state = 'prompt'; S.why = why; S.tries = 0; S.snaps = []; prEntry.v = ''; $('#prCode').textContent = ''; show('prompt'); beep(700, .15);
+  LS.gEvidence = JSON.stringify({ why, snaps: [] });
+  const grace = cfg().grace || 12; S.deadline = Date.now() + grace * 1000;
+  clearInterval(S.timer); S.timer = setInterval(() => { const left = Math.max(0, S.deadline - Date.now()); $('#prBar').style.width = (100 * left / (grace * 1000)) + '%'; $('#prLeft').textContent = `${Math.ceil(left / 1000)}s · ${3 - S.tries} ATTEMPTS`; if (left <= 0) breach('Code not entered in time'); }, 200);
+  if (cfg().snap) { await camOn(); setTimeout(snap, 1300); setTimeout(snap, 3500); }
+}
+async function tryCode(v, entry) {
+  if (!v) return;
+  if (await sha(v) === cfg().hash) return disarm();
+  entry.v = ''; entry.el.textContent = ''; const box = entry.el.parentElement; box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); beep(160, .3, .2, 'sawtooth');
+  if (S.state === 'prompt' && ++S.tries >= 3) breach('3 wrong codes entered');
+}
+pad($('#prPad'), prEntry, v => tryCode(v, prEntry));
+pad($('#brPad'), brEntry, v => tryCode(v, brEntry));
+
+// ---------- camera ----------
+async function camOn() {
+  if (S.stream) return; try { S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } } }); const v = $('#cam'); v.srcObject = S.stream; await v.play(); } catch { S.stream = null; }
+}
+function camOff() { S.stream?.getTracks().forEach(t => t.stop()); S.stream = null; }
+function snap() {
+  const v = $('#cam'); if (!S.stream || !v.videoWidth || S.snaps.length >= 4 || !['prompt', 'breach'].includes(S.state)) return;
+  const c = document.createElement('canvas'), w = Math.min(720, v.videoWidth); c.width = w; c.height = Math.round(w * v.videoHeight / v.videoWidth);
+  const g = c.getContext('2d'); g.drawImage(v, 0, 0, c.width, c.height);
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, c.height - 26, c.width, 26); g.fillStyle = '#e0b84a'; g.font = '15px monospace'; g.fillText('DOOM BOT PHONE GUARD · ' + new Date().toLocaleString(), 8, c.height - 8);
+  S.snaps.push(c.toDataURL('image/jpeg', .7));
+  try { LS.gEvidence = JSON.stringify({ why: S.why, snaps: S.snaps }); } catch {}   // kept even if the phone is switched off a second later
+}
+
+// ---------- breach ----------
+async function breach(reason) {
+  if (!['sealed', 'prompt'].includes(S.state)) return;
+  const wasHidden = document.hidden; S.state = 'breach'; clearInterval(S.timer); brEntry.v = ''; $('#brCode').textContent = ''; show('breach');
+  const t = Date.now(), full = reason + (S.why && reason !== S.why ? ` (${S.why.toLowerCase()})` : '');
+  const rec = { t, reason: full, snaps: S.snaps.slice(), alerted: false };
+  await putBreach(rec).catch(() => {});                       // saved straight away, before anything else
+  if (cfg().siren) { siren(); try { navigator.vibrate([600, 200, 600, 200, 600, 200, 600, 200, 600]); } catch {} }
+  if (cfg().snap && !wasHidden) { await camOn(); snap(); await new Promise(r => setTimeout(r, 900)); snap(); }
+  camOff(); rec.snaps = S.snaps.slice(0, 4); await putBreach(rec).catch(() => {});
+  $('#brSub').textContent = rec.snaps.length ? 'INTRUDER PHOTOGRAPHED · OWNER ALERTED' : 'OWNER ALERTED';
+  sendPending();
+}
+// alerts with photos to ntfy; anything not sent yet is retried whenever the app is open with internet
+let sending = false;
+async function sendPending() {
+  const topic = LS.gNtfy; if (!topic || sending || !navigator.onLine) return; sending = true;
+  try {
+    for (const b of await allBreaches()) {
+      if (b.alerted) continue;
+      const when = new Date(b.t).toLocaleString(), head = { Title: 'DOOM BOT PHONE BREACH', Priority: 'urgent', Tags: 'rotating_light' };
+      if (b.snaps?.length) { const blob = await (await fetch(b.snaps[0])).blob(); const r = await fetch('https://ntfy.sh/' + topic, { method: 'PUT', headers: { ...head, Filename: 'intruder.jpg', Message: `${b.reason} at ${when}. ${b.snaps.length} photo(s) on the phone.` }, body: blob }); if (!r.ok) throw 0; }
+      else { const r = await fetch('https://ntfy.sh/' + topic, { method: 'POST', headers: head, body: `${b.reason} at ${when}.` }); if (!r.ok) throw 0; }
+      b.alerted = true; await putBreach(b);
+    }
+  } catch {} finally { sending = false; if (S.state === 'home') renderLog(); }
+}
+addEventListener('online', sendPending);
+function disarm() {
+  const was = S.state; S.state = 'ok'; clearInterval(S.timer); stopSiren(); camOff(); S.snaps = [];
+  $('#okMsg').textContent = was === 'breach' ? 'Breach logged. See the intruder log.' : 'Welcome back, Sovereign.';
+  show('ok'); beep(660, .12); setTimeout(() => beep(990, .2), 130);
+  try { S.wake?.release(); } catch {} S.wake = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+$('#okBack').onclick = home;
+
+// ---------- sound ----------
+function beep(f, len, vol = .08, type = 'square') { const a = S.audio; if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + len); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + len + .02); }
+function siren() {
+  const a = S.audio; if (!a || S.siren) return; a.resume();
+  const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = 12; g.gain.value = .5;
+  o.connect(g); o2.connect(g); g.connect(a.destination); o.start(); o2.start();
+  let hi = false; const iv = setInterval(() => { hi = !hi; const f = hi ? 1250 : 620; o.frequency.setTargetAtTime(f, a.currentTime, .05); o2.frequency.setTargetAtTime(f, a.currentTime, .05); }, 380);
+  S.siren = { o, o2, g, iv, stop: setTimeout(stopSiren, 60000) };
+}
+function stopSiren() { const s = S.siren; if (!s) return; clearInterval(s.iv); clearTimeout(s.stop); try { s.o.stop(); s.o2.stop(); } catch {} S.siren = null; try { navigator.vibrate(0); } catch {} }
+// browsers only allow sound after a tap: the first tap after a reopen restarts the siren
+addEventListener('pointerdown', () => { if (S.audio?.state === 'suspended') S.audio.resume().then(() => { if (S.state === 'breach' && cfg().siren) siren(); }); }, true);
+
+// ---------- escape detection: reopened while armed = breach, code required ----------
+async function resume() {
+  const ev = JSON.parse(LS.gEvidence || '{}'), was = LS.gArmed;
+  S.snaps = ev.snaps || []; S.why = ev.why || ''; try { S.audio = new AudioContext(); } catch {}
+  if (was === 'breach') { S.state = 'breach'; show('breach'); $('#brSub').textContent = 'STILL BREACHED · CODE REQUIRED'; sendPending(); return; }
+  S.state = 'sealed'; await breach('Phone turned off or app closed while armed');
+  $('#brSub').textContent = S.snaps.length ? 'ESCAPE DETECTED · INTRUDER PHOTOGRAPHED' : 'ESCAPE DETECTED · OWNER ALERTED';
+}
+
+// ---------- start ----------
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!window.isSecureContext) document.body.innerHTML = '<p style="padding:30px;color:#ff6a6a">Open Phone Guard with https:// so the camera and motion sensor work.</p>';
+else if (LS.gArmed && cfg().hash) resume(); else home();
+</script>
+</body>
+</html>
